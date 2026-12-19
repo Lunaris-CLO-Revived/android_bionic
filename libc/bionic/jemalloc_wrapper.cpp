@@ -32,7 +32,6 @@ size_t je_mallinfo_narenas();
 size_t je_mallinfo_nbins();
 struct mallinfo je_mallinfo_arena_info(size_t);
 struct mallinfo je_mallinfo_bin_info(size_t, size_t);
-void je_stats_arena(size_t arena_index, void (*callback)(size_t, size_t, size_t));
 
 __END_DECLS
 
@@ -141,14 +140,6 @@ int je_mallopt(int param, int value) {
       async_safe_format_log(ANDROID_LOG_INFO, "jemalloc",
                             "Arena %zu: bin bytes=%zu large bytes=%zu total bytes=%zu", i,
                             mi.fsmblks, mi.ordblks, arena_bytes);
-
-      je_stats_arena(i, [](size_t index, size_t size, size_t allocs) {
-        if (allocs != 0) {
-          async_safe_format_log(ANDROID_LOG_INFO, "jemalloc",
-                                "  Size Class %zu(%zu bytes): allocs=%zu total bytes=%zu", index,
-                                size, allocs, allocs * size);
-        }
-      });
       total_bytes += arena_bytes;
     }
     async_safe_format_log(ANDROID_LOG_INFO, "jemalloc", "Total Bytes=%zu", total_bytes);
